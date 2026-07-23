@@ -1,0 +1,23 @@
+{# Reusable form field partial. Usage: {% include 'tracker/_form_field.html' with field=some_field %} #}
+{# Relies on Django's own widget rendering (via {{ field }}) rather than #}
+{# manually re-detecting input types, which is what caused select/checkbox #}
+{# fields to render incorrectly elsewhere in this project. #}
+<div class="form-group">
+    {% if field.field.widget.input_type == 'checkbox' %}
+    <div style="display:flex; align-items:center; gap:10px;">
+        {{ field }}
+        <label for="{{ field.id_for_label }}" style="font-size:0.88rem; color:var(--text-muted);">{{ field.label }}</label>
+    </div>
+    {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% endif %}
+
+    {% if field.help_text %}
+    <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">{{ field.help_text }}</p>
+    {% endif %}
+
+    {% if field.errors %}
+    <ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    {% endif %}
+</div>

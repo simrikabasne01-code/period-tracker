@@ -1,0 +1,44 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Profile – FlowTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Profile Settings</h1>
+    <p>Manage your personal cycle and notification preferences.</p>
+</div>
+<div style="display:grid; grid-template-columns:1fr 340px; gap:20px;">
+<div class="card">
+    <div class="card-title">Edit Profile</div>
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+        {% include 'tracker/_form_field.html' with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+</div>
+<div>
+    <div class="card">
+        <div class="card-title">Your Stats</div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--surface-2); border-radius:8px;">
+                <span style="color:var(--text-muted); font-size:0.9rem;">Period Entries</span>
+                <span class="badge badge-pink" style="font-size:1rem; padding:6px 14px;">{{ total_periods }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--surface-2); border-radius:8px;">
+                <span style="color:var(--text-muted); font-size:0.9rem;">Mood Logs</span>
+                <span class="badge badge-purple" style="font-size:1rem; padding:6px 14px;">{{ total_moods }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--surface-2); border-radius:8px;">
+                <span style="color:var(--text-muted); font-size:0.9rem;">Symptom Entries</span>
+                <span class="badge badge-green" style="font-size:1rem; padding:6px 14px;">{{ total_symptoms }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-title">Account</div>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:6px;"><strong>Username:</strong> {{ request.user.username }}</p>
+        <p style="font-size:0.88rem; color:var(--text-muted);"><strong>Email:</strong> {{ request.user.email }}</p>
+    </div>
+</div>
+</div>
+{% endblock %}

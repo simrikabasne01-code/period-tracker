@@ -1,0 +1,22 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Notifications – FlowTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Notifications</h1>
+    <p>Your cycle alerts and reminders in one place.</p>
+</div>
+<div class="card">
+    <div class="card-title">Current Alerts</div>
+    {% for n in notifs %}
+    <div class="notif-item {{ n.type }}">
+        <span>{{ n.message }}</span>
+    </div>
+    {% endfor %}
+</div>
+<div class="card" style="margin-top:0;">
+    <p style="font-size:0.85rem; color:var(--text-muted); text-align:center;">
+        Notifications are generated from your logged data.
+        <a href="{% url 'dashboard' %}" style="color:var(--accent);">Go to Dashboard</a>
+    </p>
+</div>
+{% endblock %}

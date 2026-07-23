@@ -1,0 +1,28 @@
+{% extends 'tracker/_auth_base.html' %}
+{% block title %}Login – FlowTrack{% endblock %}
+{% block auth_content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <h2>FlowTrack</h2>
+        <p class="auth-sub">Your personal cycle companion</p>
+        {% if form.errors %}
+        <div class="alert alert-danger">Invalid username or password.</div>
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Enter username" autofocus required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-w100" style="margin-top:8px;">Sign In</button>
+        </form>
+        <p style="text-align:center; margin-top:18px; font-size:0.88rem; color:var(--text-muted);">
+            Don't have an account? <a href="{% url 'register' %}" class="auth-link">Create one</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

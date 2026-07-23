@@ -1,0 +1,21 @@
+{% extends 'tracker/_auth_base.html' %}
+{% block title %}Welcome – FlowTrack{% endblock %}
+{% block auth_content %}
+<div class="onboarding-wrap">
+    <div class="onboarding-card">
+        <div style="text-align:center; margin-bottom:24px;">
+            <h2 style="color:var(--text); font-size:1.6rem; font-weight:800;">Welcome to FlowTrack</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-top:6px;">Let's personalise your experience in just a few steps.</p>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+            {% include 'tracker/_form_field.html' with field=field %}
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-w100" style="margin-top:12px;">
+                Let's Go
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

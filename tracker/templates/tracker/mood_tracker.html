@@ -1,0 +1,72 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Mood Tracker – FlowTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Mood Tracker</h1>
+    <p>Log how you're feeling today and track your emotional patterns.</p>
+</div>
+<div style="display:grid; grid-template-columns:380px 1fr; gap:20px;">
+<div class="card">
+    <div class="card-title">Log Today's Mood</div>
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+        {% include 'tracker/_form_field.html' with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-w100">Save Mood</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-title">Mood History</div>
+    {% if moods %}
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>Mood</th><th>Energy</th><th>Stress</th><th>Pain</th><th>Note</th></tr></thead>
+        <tbody>
+        {% for m in moods %}
+        <tr>
+            <td>{{ m.date }}</td>
+            <td>{{ m.get_mood_display }}</td>
+            <td><span class="badge badge-purple">{{ m.get_energy_level_display }}</span></td>
+            <td>{{ m.get_stress_level_display }}</td>
+            <td>{{ m.get_pain_level_display }}</td>
+            <td style="font-size:0.82rem; color:var(--text-muted);">{{ m.note|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--text-muted); text-align:center; padding:30px;">No mood entries yet. Start logging!</p>
+    {% endif %}
+</div>
+</div>
+
+{% if has_chart_data %}
+<div class="card" style="margin-top:20px;">
+    <div class="card-title">Energy, Stress & Pain Over Time</div>
+    <canvas id="moodChart" height="90"></canvas>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+    const chartData = JSON.parse('{{ chart_data_json|escapejs }}');
+    new Chart(document.getElementById('moodChart'), {
+        type: 'line',
+        data: {
+            labels: chartData.labels,
+            datasets: [
+                { label: 'Energy', data: chartData.energy, borderColor: '#45c790', tension: 0.3 },
+                { label: 'Stress', data: chartData.stress, borderColor: '#e8677f', tension: 0.3 },
+                { label: 'Pain', data: chartData.pain, borderColor: '#6fa8ec', tension: 0.3 },
+            ]
+        },
+        options: {
+            scales: {
+                y: { min: 1, max: 5, ticks: { stepSize: 1, color: '#9d92a8' }, grid: { color: '#322c38' } },
+                x: { ticks: { color: '#9d92a8' }, grid: { color: '#322c38' } },
+            },
+            plugins: { legend: { position: 'bottom', labels: { color: '#f3eff6' } } },
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

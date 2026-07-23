@@ -1,0 +1,64 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Reminders – FlowTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Reminders</h1>
+    <p>Set reminders for medication, appointments, and more.</p>
+</div>
+<div style="display:grid; grid-template-columns:380px 1fr; gap:20px;">
+<div class="card">
+    <div class="card-title">Add Reminder</div>
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+        {% include 'tracker/_form_field.html' with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-w100">Set Reminder</button>
+    </form>
+</div>
+<div>
+    <div class="card">
+        <div class="card-title">Upcoming Reminders</div>
+        {% if upcoming %}
+        <table class="data-table">
+            <thead><tr><th>Title</th><th>Type</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for r in upcoming %}
+            <tr>
+                <td>{{ r.title }}</td>
+                <td><span class="badge badge-purple">{{ r.get_reminder_type_display }}</span></td>
+                <td>
+                    {{ r.reminder_date }}
+                    {% if r.reminder_date < today %}<span class="badge badge-red" style="margin-left:4px;">overdue</span>{% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'complete_reminder' r.pk %}" class="btn btn-success btn-sm">Done</a>
+                    <a href="{% url 'delete_reminder' r.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this reminder?')">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--text-muted); text-align:center; padding:20px;">No upcoming reminders.</p>
+        {% endif %}
+    </div>
+    {% if past %}
+    <div class="card">
+        <div class="card-title">Completed</div>
+        <table class="data-table">
+            <thead><tr><th>Title</th><th>Date</th></tr></thead>
+            <tbody>
+            {% for r in past %}
+            <tr>
+                <td style="text-decoration:line-through; color:var(--text-muted);">{{ r.title }}</td>
+                <td>{{ r.reminder_date }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Symptoms – FlowTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Symptom Tracker</h1>
+    <p>Log physical symptoms to spot patterns across your cycle.</p>
+</div>
+<div style="display:grid; grid-template-columns:380px 1fr; gap:20px;">
+<div class="card">
+    <div class="card-title">Log Symptom</div>
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+        {% include 'tracker/_form_field.html' with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-w100">Save Symptom</button>
+    </form>
+</div>
+<div class="card">
+    <div class="card-title">Symptom History</div>
+    {% if symptom_entries %}
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>Symptom</th><th>Severity</th><th>Notes</th></tr></thead>
+        <tbody>
+        {% for s in symptom_entries %}
+        <tr>
+            <td>{{ s.date }}</td>
+            <td>{{ s.get_symptom_display }}</td>
+            <td>
+                {% if s.severity == 3 %}
+                <span class="badge badge-red">{{ s.get_severity_display }}</span>
+                {% elif s.severity == 2 %}
+                <span class="badge badge-yellow">{{ s.get_severity_display }}</span>
+                {% else %}
+                <span class="badge badge-green">{{ s.get_severity_display }}</span>
+                {% endif %}
+            </td>
+            <td style="font-size:0.82rem; color:var(--text-muted);">{{ s.notes|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--text-muted); text-align:center; padding:30px;">No symptom entries yet.</p>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

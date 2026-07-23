@@ -1,0 +1,59 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Calendar – FlowTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Calendar</h1>
+    <p>Past periods, predictions, ovulation, and reminders — all in one view.</p>
+</div>
+
+<div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+        <a href="?year={{ prev_year }}&month={{ prev_month }}" class="btn btn-secondary btn-sm">
+            <svg class="icon" style="width:14px;height:14px;"><use href="#icon-chevron-left"></use></svg> Prev
+        </a>
+        <div style="font-size:1.1rem; font-weight:700; color:var(--text);">
+            {{ month_name }} {{ year }}
+            {% if not is_current_month %}
+            <a href="?year={{ today_year }}&month={{ today_month }}" style="font-size:0.75rem; margin-left:8px; color:var(--text-muted);">(today)</a>
+            {% endif %}
+        </div>
+        <a href="?year={{ next_year }}&month={{ next_month }}" class="btn btn-secondary btn-sm">
+            Next <svg class="icon" style="width:14px;height:14px;"><use href="#icon-chevron-right"></use></svg>
+        </a>
+    </div>
+
+    <table class="calendar-grid">
+        <thead>
+            <tr>
+                <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for week in grid %}
+            <tr>
+                {% for day in week %}
+                <td class="cal-day {% if not day.in_month %}cal-day-muted{% endif %} {% if day.is_today %}cal-day-today{% endif %}">
+                    <div class="cal-day-number">{{ day.day }}</div>
+                    <div class="cal-day-tags">
+                        {% if day.is_period %}<span class="dot dot-pink" title="Logged period"></span>{% endif %}
+                        {% if day.is_predicted_period %}<span class="dot dot-red" title="Predicted period"></span>{% endif %}
+                        {% if day.is_ovulation %}<span class="dot dot-purple" title="Predicted ovulation"></span>{% endif %}
+                        {% if day.is_fertile and not day.is_ovulation %}<span class="dot dot-green" title="Fertile window"></span>{% endif %}
+                        {% if day.reminders %}<span class="dot dot-yellow" title="{{ day.reminders|length }} reminder(s)"></span>{% endif %}
+                    </div>
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:16px; font-size:0.8rem; color:var(--text-muted);">
+        <span style="display:flex; align-items:center; gap:6px;"><span class="dot dot-pink"></span> Logged period</span>
+        <span style="display:flex; align-items:center; gap:6px;"><span class="dot dot-red"></span> Predicted period</span>
+        <span style="display:flex; align-items:center; gap:6px;"><span class="dot dot-purple"></span> Predicted ovulation</span>
+        <span style="display:flex; align-items:center; gap:6px;"><span class="dot dot-green"></span> Fertile window</span>
+        <span style="display:flex; align-items:center; gap:6px;"><span class="dot dot-yellow"></span> Reminder</span>
+    </div>
+</div>
+{% endblock %}

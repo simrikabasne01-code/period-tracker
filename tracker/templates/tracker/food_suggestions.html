@@ -1,0 +1,74 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Food Tips – FlowTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Food Suggestions</h1>
+    <p>Personalised nutrition tips based on your cycle phase and recent symptoms.</p>
+</div>
+{% if phase_food %}
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Based On Your Current Phase — {{ phase_label }}</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div>
+            <p style="font-size:0.82rem; font-weight:600; color:var(--success); margin-bottom:6px;">Recommended</p>
+            <ul class="food-list">
+                {% for f in phase_food.foods %}
+                <li>{{ f }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% if phase_food.limit %}
+        <div>
+            <p style="font-size:0.82rem; font-weight:600; color:var(--danger); margin-bottom:6px;">Limit</p>
+            <ul class="food-list avoid-list">
+                {% for f in phase_food.limit %}
+                <li>{{ f }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-top:10px;">{{ phase_food.why }}</p>
+</div>
+{% endif %}
+
+{% if recent_symptoms %}
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Based On Your Recent Symptoms</div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        {% for s in recent_symptoms %}
+        <span class="badge badge-pink">{{ s.get_symptom_display }}</span>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% for s in suggestions %}
+<div class="food-card">
+    <h5>{{ s.symptom }}</h5>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div>
+            <p style="font-size:0.82rem; font-weight:600; color:var(--success); margin-bottom:6px;">Recommended</p>
+            <ul class="food-list">
+                {% for f in s.foods %}
+                <li>{{ f }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div>
+            <p style="font-size:0.82rem; font-weight:600; color:var(--danger); margin-bottom:6px;">Avoid</p>
+            <ul class="food-list avoid-list">
+                {% for f in s.avoid %}
+                <li>{{ f }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endfor %}
+<div class="card" style="margin-top:10px;">
+    <p style="font-size:0.85rem; color:var(--text-muted); text-align:center;">
+        Log more symptoms to get more personalised food recommendations.
+        <a href="{% url 'symptoms' %}" style="color:var(--accent);">Log Symptoms</a>
+    </p>
+</div>
+{% endblock %}

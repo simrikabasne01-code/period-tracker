@@ -1,0 +1,175 @@
+{% extends 'tracker/base.html' %}
+{% block title %}Dashboard – FlowTrack{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Your cycle at a glance, {{ request.user.username }}.</p>
+</div>
+
+<!-- Cycle Stats -->
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-value">{% if days_until is not None %}{{ days_until }}{% else %}–{% endif %}</div>
+        <div class="stat-label">Days Until Next Period</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-value">{% if cycle_day %}{{ cycle_day }}{% else %}–{% endif %}</div>
+        <div class="stat-label">Current Cycle Day</div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-value">{{ profile.cycle_length }}</div>
+        <div class="stat-label">Avg Cycle Length</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ avg_period_length }}</div>
+        <div class="stat-label">Avg Period Duration (days)</div>
+    </div>
+</div>
+
+<!-- Phase + Confidence -->
+{% if phase %}
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Current Phase</div>
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div>
+            <span style="font-size:1.3rem; font-weight:700; color:var(--text);">{{ phase_label }}</span>
+            {% if is_late %}
+            <span class="badge badge-red" style="margin-left:8px;">Period may be late</span>
+            {% endif %}
+        </div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">
+            Prediction confidence:
+            <strong style="color:{% if confidence == 'high' %}var(--success){% elif confidence == 'medium' %}var(--warning){% else %}var(--danger){% endif %};">
+                {{ confidence|capfirst }} ({{ confidence_score }}%)
+            </strong>
+        </div>
+    </div>
+    {% if health_tip %}
+    <p style="margin-top:12px; font-size:0.88rem; color:var(--text);">{{ health_tip.summary }}</p>
+    <p style="font-size:0.85rem; color:var(--text-muted); font-style:italic;">{{ health_tip.tip }}</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Predictions + Log Period -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; flex-wrap:wrap;">
+
+<div class="card">
+    <div class="card-title">Log Period</div>
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in period_form %}
+        {% include 'tracker/_form_field.html' with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-w100">Log Period</button>
+    </form>
+</div>
+
+<div>
+    {% if next_period %}
+    <div class="card">
+        <div class="card-title">Predictions</div>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px;">Based on your last logged period.</p>
+        <div style="margin-bottom:10px;">
+            <span class="badge badge-pink">Next Period</span>
+            <span style="font-weight:700; color:var(--text); margin-left:8px;">{{ next_period }}</span>
+            {% if days_until >= 0 %}
+            <span style="font-size:0.8rem; color:var(--text-muted);"> (in {{ days_until }} days)</span>
+            {% else %}
+            <span style="font-size:0.8rem; color:var(--danger);"> ({{ days_until|cut:"-" }} days overdue)</span>
+            {% endif %}
+        </div>
+        {% if fertile_start and fertile_end %}
+        <div>
+            <span class="badge badge-purple">Fertile Window</span>
+            <span style="font-weight:600; color:var(--text); margin-left:8px;">{{ fertile_start }} – {{ fertile_end }}</span>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-title">Upcoming Reminders</div>
+        {% if upcoming_reminders %}
+        <table class="data-table">
+            <tr><th>Title</th><th>Date</th></tr>
+            {% for r in upcoming_reminders %}
+            <tr><td>{{ r.title }}</td><td>{{ r.reminder_date }}</td></tr>
+            {% endfor %}
+        </table>
+        <a href="{% url 'reminders' %}" class="btn btn-secondary btn-sm" style="margin-top:10px;">All reminders</a>
+        {% else %}
+        <p style="color:var(--text-muted); font-size:0.88rem;">No upcoming reminders. <a href="{% url 'reminders' %}">Add one</a></p>
+        {% endif %}
+    </div>
+</div>
+</div>
+
+<!-- Recent mood & symptoms -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:0;">
+<div class="card">
+    <div class="card-title">Recent Moods</div>
+    {% if recent_moods %}
+    <table class="data-table">
+        <tr><th>Date</th><th>Mood</th><th>Note</th></tr>
+        {% for m in recent_moods %}
+        <tr><td>{{ m.date }}</td><td>{{ m.get_mood_display }}</td><td>{{ m.note|truncatechars:30|default:"–" }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p style="color:var(--text-muted); font-size:0.88rem;">No mood logs yet. <a href="{% url 'mood_tracker' %}">Log mood</a></p>
+    {% endif %}
+</div>
+<div class="card">
+    <div class="card-title">Recent Symptoms</div>
+    {% if recent_symptoms %}
+    <table class="data-table">
+        <tr><th>Date</th><th>Symptom</th><th>Severity</th></tr>
+        {% for s in recent_symptoms %}
+        <tr><td>{{ s.date }}</td><td>{{ s.get_symptom_display }}</td><td>{{ s.severity }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p style="color:var(--text-muted); font-size:0.88rem;">No symptoms logged yet. <a href="{% url 'symptoms' %}">Log</a></p>
+    {% endif %}
+</div>
+</div>
+
+{% if predicted_mood %}
+<div class="card">
+    <div class="card-title">Today's Mood Prediction</div>
+    <div style="font-size:1.2rem; font-weight:700; color:var(--text);">{{ predicted_mood.label }}</div>
+    <p style="font-size:0.82rem; color:var(--text-muted);">Based on your current phase ({{ phase_label }}).</p>
+    {% if mood_comparison %}
+    <p style="font-size:0.85rem; margin-top:8px;">
+        You logged <strong>{{ mood_comparison.actual_label }}</strong> today —
+        {% if mood_comparison.matched %}
+        <span style="color:var(--success);">that's close to the prediction!</span>
+        {% else %}
+        <span style="color:var(--warning);">a bit different from the prediction, which is completely normal.</span>
+        {% endif %}
+    </p>
+    {% else %}
+    <p style="font-size:0.82rem; margin-top:8px;"><a href="{% url 'mood_tracker' %}">Log today's mood</a> to compare it with this prediction.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;">
+{% if food_preview %}
+<div class="card">
+    <div class="card-title">Today's Food Suggestion</div>
+    <p style="font-weight:600; color:var(--text);">{{ food_preview.foods|join:", " }}</p>
+    <p style="font-size:0.85rem; color:var(--text-muted);">{{ food_preview.why }}</p>
+    <a href="{% url 'food_suggestions' %}" class="btn btn-secondary btn-sm" style="margin-top:8px;">More food tips</a>
+</div>
+{% endif %}
+{% if exercise_preview %}
+<div class="card">
+    <div class="card-title">Today's Exercise Suggestion</div>
+    <p style="font-weight:600; color:var(--text);">{{ exercise_preview.exercises|join:", " }}</p>
+    <p style="font-size:0.85rem; color:var(--text-muted);">{{ exercise_preview.why }}</p>
+</div>
+{% endif %}
+</div>
+{% endblock %}

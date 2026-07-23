@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FlowTrack{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tracker/style.css' %}">
+    <script>
+        // Dark is the default theme; only switch to light if the user
+        // previously chose it. Runs before first paint to avoid a flash.
+        (function () {
+            if (localStorage.getItem('theme') === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+</head>
+<body>
+<!-- Shared icon sprite: every <svg class="icon"><use href="#icon-x"> below
+     pulls its shape from here, so each icon is defined exactly once. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></symbol>
+        <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.35-9.5-9C.8 7.8 2.6 4 6.2 4c2 0 3.4 1.1 4.3 2.4C11.4 5.1 12.8 4 14.8 4 18.4 4 20.2 7.8 18.5 11 16 15.65 12 20 12 20Z"/></symbol>
+        <symbol id="icon-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2 7 4-14 2 7h6"/></symbol>
+        <symbol id="icon-leaf" viewBox="0 0 24 24"><path d="M5 21c8 0 14-6 14-14V4h-3C8 4 5 10 5 18Z"/><path d="M5 21c3-6 6-9 12-13"/></symbol>
+        <symbol id="icon-activity" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M8 22l2-9-3-2 2-5 4 3 3-2 3 4-3 2 1 6"/></symbol>
+        <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+        <symbol id="icon-megaphone" viewBox="0 0 24 24"><path d="M3 10v4a1 1 0 0 0 1 1h2l1 5h2l-1-5h1l9 4V6l-9 4H6a1 1 0 0 0-1 1Z"/></symbol>
+        <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+        <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+        <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
+        <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+        <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5Z"/></symbol>
+        <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+        <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+        <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    </defs>
+</svg>
+
+<button class="mobile-menu-btn" id="menuToggle" aria-label="Toggle menu">
+    <svg class="icon"><use href="#icon-menu"></use></svg>
+</button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <h4>FlowTrack</h4>
+        <small>Hi, {{ request.user.username }}</small>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>
+            <svg class="icon"><use href="#icon-home"></use></svg> Dashboard
+        </a>
+        <a href="{% url 'mood_tracker' %}" {% if request.resolver_match.url_name == 'mood_tracker' %}class="active"{% endif %}>
+            <svg class="icon"><use href="#icon-heart"></use></svg> Mood Tracker
+        </a>
+        <a href="{% url 'symptoms' %}" {% if request.resolver_match.url_name == 'symptoms' %}class="active"{% endif %}>
+            <svg class="icon"><use href="#icon-pulse"></use></svg> Symptoms
+        </a>
+        <a href="{% url 'food_suggestions' %}" {% if request.resolver_match.url_name == 'food_suggestions' %}class="active"{% endif %}>
+            <svg class="icon"><use href="#icon-leaf"></use></svg> Food Tips
+        </a>
+        <a href="{% url 'exercise_suggestions' %}" {% if request.resolver_match.url_name == 'exercise_suggestions' %}class="active"{% endif %}>
+            <svg class="icon"><use href="#icon-activity"></use></svg> Exercise Tips
+        </a>
+        <a href="{% url 'reminders' %}" {% if request.resolver_match.url_name == 'reminders' %}class="active"{% endif %}>
+            <svg class="icon"><use href="#icon-bell"></use></svg> Reminders
+        </a>
+        <a href="{% url 'notifications' %}" {% if request.resolver_match.url_name == 'notifications' %}class="active"{% endif %}>
+            <svg class="icon"><use href="#icon-megaphone"></use></svg> Notifications
+        </a>
+        <a href="{% url 'calendar' %}" {% if request.resolver_match.url_name == 'calendar' %}class="active"{% endif %}>
+            <svg class="icon"><use href="#icon-calendar"></use></svg> Calendar
+        </a>
+        <a href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}class="active"{% endif %}>
+            <svg class="icon"><use href="#icon-user"></use></svg> Profile
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+            <svg class="icon" id="themeToggleIcon"><use href="#icon-sun"></use></svg>
+            <span id="themeToggleLabel">Light Mode</span>
+        </button>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">
+                <svg class="icon"><use href="#icon-logout"></use></svg> Logout
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="main-content">
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+</div>
+
+<script>
+    // Mobile hamburger menu.
+    const sidebar = document.getElementById('sidebar');
+    const menuBtn = document.getElementById('menuToggle');
+    const overlay = document.getElementById('sidebarOverlay');
+    function closeSidebar() {
+        sidebar.classList.remove('sidebar-open');
+        overlay.classList.remove('active');
+    }
+    menuBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('sidebar-open');
+        overlay.classList.toggle('active');
+    });
+    overlay.addEventListener('click', closeSidebar);
+    sidebar.querySelectorAll('.sidebar-nav a').forEach(link => link.addEventListener('click', closeSidebar));
+
+    // Dark mode toggle. Dark is the default; data-theme="light" is the opt-in.
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeToggleIcon');
+    const themeLabel = document.getElementById('themeToggleLabel');
+    function syncThemeButton() {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        themeIcon.innerHTML = isLight
+            ? '<use href="#icon-moon"></use>'
+            : '<use href="#icon-sun"></use>';
+        themeLabel.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+    }
+    syncThemeButton();
+    themeToggle.addEventListener('click', () => {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        if (isLight) {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+            localStorage.setItem('theme', 'light');
+        }
+        syncThemeButton();
+    });
+</script>
+</body>
+</html>
